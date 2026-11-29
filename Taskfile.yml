@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+
+tasks:
+  migration:create:
+    desc: Create a migration
+    cmds:
+      - migrate create -ext sql -dir db/wallet/migrations -seq {{.MIGRATION_NAME}}
+  migration:up:
+    desc: Apply migrations
+    cmds:
+      - migrate -path db/wallet/migrations -database "postgres://payments:payments@localhost:5432/wallet?sslmode=disable" up
+  container:up:
+    desc: Start the infra containers in the background
+    cmds:
+      - podman compose up -d
+  container:down:
+    desc: Stop all the containers
+    cmds:
+      - podman compose down
+  scratch:
+    cmds:
+      - podman compose exec -T postgres psql -U payments -d wallet -q < scratch.sql
+
